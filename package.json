@@ -1,0 +1,17 @@
+{
+  "name": "claude-whatsapp-bot",
+  "version": "2.0.0",
+  "description": "WhatsApp group chat bot with Claude AI querying and Google Sheets export",
+  "type": "module",
+  "scripts": {
+    "bot": "node src/bot.js",
+    "export": "node src/sheets-export.js",
+    "query": "node src/claude-service.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "googleapis": "^144.0.0",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.26.0"
+  }
+}
