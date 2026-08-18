@@ -1,0 +1,59 @@
+{
+  "username": "techbuilder",
+  "platform": "twitter",
+  "bio": "Building the future, one commit at a time. Software engineer & open source advocate. Sharing lessons from the trenches of startup life.",
+  "niche": "tech/software engineering",
+  "brand_voice": "Conversational, insightful, occasionally witty. Mix of technical depth and accessible explanations.",
+  "target_audience": "Software developers, tech enthusiasts, startup founders",
+  "follower_count": 15200,
+  "posts": [
+    {
+      "text": "Hot take: The best code you'll ever write is the code you delete.\n\nJust removed 2,000 lines from our codebase. Tests still pass. Performance improved 40%.\n\nComplexity is a liability, not an asset.",
+      "platform": "twitter",
+      "engagement": {"likes": 342, "retweets": 89, "replies": 23},
+      "hashtags": ["coding", "softwareengineering"]
+    },
+    {
+      "text": "Things I wish someone told me before my first startup:\n\n1. Ship fast, iterate faster\n2. Your first 100 users matter more than your next 10,000\n3. Technical debt is real — but so is opportunity cost\n4. Sleep is not optional\n5. The best product wins, not the best pitch\n\nWhat would you add?",
+      "platform": "twitter",
+      "engagement": {"likes": 891, "retweets": 234, "replies": 156},
+      "hashtags": ["startups", "founders"]
+    },
+    {
+      "text": "Spent the weekend building a CLI tool in Rust.\n\nStarted in Python. Rewrote in Go. Finally settled on Rust.\n\nThe journey IS the destination when you're learning.\n\nDon't optimize for shipping speed when the goal is growth.",
+      "platform": "twitter",
+      "engagement": {"likes": 203, "retweets": 41, "replies": 18},
+      "hashtags": ["rust", "golang", "python"]
+    },
+    {
+      "text": "Code review tip that changed my career:\n\nDon't just look for bugs. Look for:\n- Unclear naming\n- Missing edge cases\n- Opportunities to simplify\n- Knowledge that should be documented\n\nThe best reviewers make the TEAM better, not just the code.",
+      "platform": "twitter",
+      "engagement": {"likes": 567, "retweets": 178, "replies": 34},
+      "hashtags": ["codereview", "engineering"]
+    },
+    {
+      "text": "Unpopular opinion: You don't need microservices.\n\nA well-structured monolith will outperform a poorly designed distributed system every single time.\n\nArchitecture should solve YOUR problems, not impress YOUR peers.",
+      "platform": "twitter",
+      "engagement": {"likes": 1203, "retweets": 312, "replies": 89},
+      "hashtags": ["architecture", "microservices"]
+    },
+    {
+      "text": "Today I learned that our \"simple\" API endpoint was making 47 database queries per request.\n\nAdded one cache layer. Response time: 2.3s → 45ms.\n\nMeasure before you optimize. But also... measure.",
+      "platform": "twitter",
+      "engagement": {"likes": 445, "retweets": 102, "replies": 27},
+      "hashtags": ["performance", "backend"]
+    },
+    {
+      "text": "The 3 most underrated engineering skills:\n\n1. Writing clear documentation\n2. Asking good questions\n3. Knowing when NOT to build something\n\nNone of these involve writing code. All of them make you 10x more effective.",
+      "platform": "twitter",
+      "engagement": {"likes": 723, "retweets": 198, "replies": 45},
+      "hashtags": ["engineering", "career"]
+    },
+    {
+      "text": "Just open-sourced our internal deployment tool.\n\n6 months of battle-tested automation, zero vendor lock-in.\n\nIf it helped us ship 3x faster, maybe it'll help you too.\n\nLink in bio. Stars appreciated but PRs are better.",
+      "platform": "twitter",
+      "engagement": {"likes": 389, "retweets": 156, "replies": 42},
+      "hashtags": ["opensource", "devtools"]
+    }
+  ]
+}

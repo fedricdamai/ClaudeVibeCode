@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "social-media-content-agent"
+version = "0.1.0"
+description = "AI agent that learns from social media profiles to generate on-brand content"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=0.116.0",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+smca = "social_media_content_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["social_media_content_agent*"]
+
+[tool.ruff]
+line-length = 100
