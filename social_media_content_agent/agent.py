@@ -5,6 +5,7 @@ from pathlib import Path
 
 import anthropic
 
+from social_media_content_agent.chat import StyleAwareChat
 from social_media_content_agent.content_generator import ContentGenerator
 from social_media_content_agent.models import (
     GeneratedContent,
@@ -163,3 +164,27 @@ class ContentAgent:
 
     def get_style(self, username: str, platform: str) -> StyleProfile | None:
         return self.store.load_style(username, platform)
+
+    def start_chat(
+        self,
+        username: str,
+        platform: str,
+        review_enabled: bool = True,
+    ) -> StyleAwareChat:
+        """Start an interactive chat session with the style profile loaded.
+
+        Every response passes through a style review gate before reaching the user.
+        Set review_enabled=False to skip the review pass (faster, single-pass only).
+        """
+        style = self.store.load_style(username, platform)
+        if style is None:
+            raise ValueError(
+                f"No style profile found for @{username} on {platform}. "
+                "Train the profile first with train()."
+            )
+        return StyleAwareChat(
+            style=style,
+            client=self.client,
+            model=self.model,
+            review_enabled=review_enabled,
+        )

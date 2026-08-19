@@ -85,6 +85,44 @@ def cmd_show_style(agent: ContentAgent, args: argparse.Namespace) -> None:
         print(f"\n--- Brand Personality ---\n{style.brand_personality}")
 
 
+def cmd_chat(agent: ContentAgent, args: argparse.Namespace) -> None:
+    chat = agent.start_chat(
+        username=args.username,
+        platform=args.platform,
+        review_enabled=not args.no_review,
+    )
+
+    review_status = "ON" if not args.no_review else "OFF"
+    print(f"Chat started as @{args.username} on {args.platform} (style review: {review_status})")
+    print("Every response is checked against your brand voice before you see it.")
+    print("Type 'quit' or 'exit' to end. Type '/reset' to clear history.\n")
+
+    while True:
+        try:
+            user_input = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye!")
+            break
+
+        if not user_input:
+            continue
+        if user_input.lower() in ("quit", "exit"):
+            print("Goodbye!")
+            break
+        if user_input == "/reset":
+            chat.reset()
+            print("(conversation history cleared)\n")
+            continue
+        if user_input == "/toggle-review":
+            chat.review_enabled = not chat.review_enabled
+            status = "ON" if chat.review_enabled else "OFF"
+            print(f"(style review: {status})\n")
+            continue
+
+        response = chat.send(user_input)
+        print(f"\nAssistant: {response}\n")
+
+
 def cmd_list(agent: ContentAgent, _args: argparse.Namespace) -> None:
     profiles = agent.list_profiles()
     trained = agent.list_trained()
@@ -144,6 +182,12 @@ def main() -> None:
     p_style.add_argument("--platform", default="twitter", help="Platform")
     p_style.add_argument("--raw", action="store_true", help="Show raw analysis text")
 
+    # chat
+    p_chat = subparsers.add_parser("chat", help="Interactive chat with style-aware review")
+    p_chat.add_argument("username", help="Username whose style to use")
+    p_chat.add_argument("--platform", default="twitter", help="Platform")
+    p_chat.add_argument("--no-review", action="store_true", help="Disable the style review gate (faster, single-pass)")
+
     # list
     subparsers.add_parser("list", help="List all ingested profiles")
 
@@ -159,6 +203,7 @@ def main() -> None:
         "ingest": cmd_ingest,
         "train": cmd_train,
         "generate": cmd_generate,
+        "chat": cmd_chat,
         "show-style": cmd_show_style,
         "list": cmd_list,
     }
