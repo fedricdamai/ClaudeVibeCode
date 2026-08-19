@@ -1,0 +1,60 @@
+{
+  "username": "ADIChain_",
+  "platform": "twitter",
+  "bio": "Regulated Layer 2 infrastructure for institutional digital finance. Built for stablecoins, RWA, and cross-border settlement.",
+  "niche": "blockchain/institutional finance/RWA/stablecoins",
+  "brand_voice": "Authoritative, institutional-grade, data-driven. Leads with bold first-line hooks that frame the stakes before explaining the solution. Technical depth without jargon overload.",
+  "target_audience": "Institutional investors, central banks, fintech leaders, Web3 builders, regulated finance professionals",
+  "follower_count": null,
+  "posts": [
+    {
+      "text": "The most impactful rebuild of African trade infrastructure is happening right now, and most of global finance hasn't noticed.\n\nFor years, Africa has lost $100 billion a year to trade friction, and much of it starts with currency: the continent runs 42 of them, and most intra-African payments still route through the dollar and back, paying a spread on each leg.\n\nDr. Svyatoslav Senyuta, Chief Business Officer at @ADI_Foundation, joined @FINTECHTVglobal to walk through what the @AfCFTA partnership is actually building: interoperability across currencies and jurisdictions, trade documents tokenized and settled onchain, instant clearing for MSMEs.\n\nThe goal is to cut cross-border settlement costs by 90%, putting most of the $100 billion Africa loses each year to trade friction back into the hands of the businesses actually moving goods.\n\nWatch the clip 👇",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "video"
+    },
+    {
+      "text": "How much capital would you let an AI agent control?\n\nInstitutional counterparties, whether banks, exchanges, or corporate treasuries, require three preconditions before delegating execution authority to an AI agent:\n\n1. Verifiable issuer identity.\n2. An auditable performance history.\n3. Independent attestation of the agent’s capabilities and constraints.\n\nADI Chain closes this gap through three onchain registries: identity, reputation, and validation, built to the ERC-8004 standard.\n\nIf you’re building AI agents for asset management, join the discussion in our community:",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "We’ve crossed the 300,000 $ADI staked milestone.\n\nEach position’s share is determined by its weight relative to total participation, with 250,000 $ADI as the ecosystem participation incentive.\n\nThe staking cap is fixed by design to keep participation sustainable, and the fill rate has been accelerating since launch.\n\nLearn more:",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "video"
+    },
+    {
+      "text": "Ultra Web3 clarified where institutional digital finance actually sits today. Tokenization was the easy leg. The open work is settlement, regulation, and moving regulated value across borders at institutional standards.\n\n@itsrukshan took ADI Chain’s argument to a global main stage for the first time: the sector has moved past pilots and into the infrastructure phase, proven with live deployments.\n\nThe stablecoin panel sharpened the demand side. Enterprises want working capital freed from legacy settlement cycles. Central banks want sovereign-grade settlement infrastructure they can govern, and that appetite now runs from major economies to emerging markets with approved stablecoin mandates ready to issue.\n\nBoth converge on one question: which regulated chain meets the compliance requirements at institutional volume.\n\nThis is the workload ADI Chain was engineered to carry: regulated digital assets and cross-border institutional flows, already moving real value in production.\n\nGrateful to the @UltraWeb3Fest team for the invitation, and to moderator Malcolm Tan (@Athvision) and panelists El Lee (Sensen Technology), @web3benchoong (@kazepay_en), and @DouglasGan (@seraprotocol) for the exchange on stablecoin adoption.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "video"
+    },
+    {
+      "text": "Maritime transport moves over 80% of international trade by volume, yet the vessels underpinning that economy remain largely inaccessible as an investable asset class.\n\nADI Chain and @shipfinex_ofc have entered an exclusive partnership to establish tokenized maritime assets as a new regulated category in the RWA market, with all Maritime Asset Tokens issued under the partnership available exclusively on ADI Chain.\n\nEach token will be tied to an identifiable vessel held within its own special-purpose vehicle, with independent valuation, cash flows and legal structure. Primary allocations and distributions are expected to settle through stablecoins, providing an onshore digital settlement route for a globally traded asset class.\n\nShipfinex brings an initial pipeline of approximately 35 vessels valued at around $500 million. The partnership addresses a commercial fleet estimated at $2.17 trillion, against total global ship finance of approximately $680 billion.\n\nThe first phase will introduce qualified institutional participants to primary distributions as the regulated issuance route is finalized. Broader participation will follow in subsequent phases.\n\nFull announcement:",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "video"
+    },
+    {
+      "text": "Most blockchain networks measure only one resource: gas.\n\nADI Chain measures two:\n\n1. Execution in Ergs (EVM compute),\n2. Proving in RISC-V cycles (zk proof generation).\n\nThis is how ADI Chain differs from the other chains 👇",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "Sovereignty means the institution can set the rules the infrastructure runs under.\n\nMost blockchain deployments do not allow that. The chain enforces whatever rules the provider built in, and the institution has to operate within them.\n\nThat does not work for central banks, monetary authorities, or national payment operators, who answer to their own jurisdiction and need the infrastructure to reflect it.\n\nADI Enterprise Chain extends institutional authority into the infrastructure itself and hosts 2 live use cases onchain:\n• @GoodEnergy (@esyasoft) anchors energy data onchain, settling on ADI Mainnet.\n• Apeiro verifies more than 2,700 transactions for healthcare claims across 45+ addresses as of July 21, 2026.\n\nLearn more:",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    }
+  ]
+}

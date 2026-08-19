@@ -25,6 +25,12 @@ Your goal is to produce content that is indistinguishable from what the account 
 owner would write themselves. Match every aspect: tone, vocabulary, emoji usage, \
 hashtag patterns, sentence structure, and formatting.
 
+CRITICAL RULE: The FIRST LINE of every post must be a strong hook that stops \
+the scroll. Study the hook patterns in the style profile and replicate them. \
+The first line should create tension, curiosity, or urgency — never start with \
+filler, greetings, or weak openings. The hook is the most important part of \
+every post.
+
 Always respond with valid JSON matching the requested schema."""
 
 GENERATION_USER_TEMPLATE = """\
@@ -33,6 +39,7 @@ this style profile.
 
 ## Style Profile
 - **Username**: {username}
+- **First Line Hook Patterns**: {hook_patterns}
 - **Tone**: {tone}
 - **Topics**: {topics}
 - **Vocabulary Style**: {vocabulary_style}
@@ -87,6 +94,7 @@ class ContentGenerator:
             count=count,
             platform=target_platform,
             username=style.username,
+            hook_patterns=style.hook_patterns or "Not specified — use bold, scroll-stopping first lines",
             tone=style.tone or "Not specified",
             topics=", ".join(style.topics) if style.topics else "General",
             vocabulary_style=style.vocabulary_style or "Not specified",

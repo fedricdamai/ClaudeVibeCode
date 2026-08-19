@@ -1,0 +1,37 @@
+{
+  "username": "AndreyLazorenko",
+  "platform": "twitter",
+  "bio": "CEO & Co-founder at ADI Foundation. Building regulated blockchain infrastructure for institutional digital finance.",
+  "niche": "blockchain leadership/institutional finance/team building",
+  "brand_voice": "Founder-voice. Clear, measured, personal. Leads with the person or the outcome, not the title. Genuine endorsement without hype. Concise but substantial.",
+  "target_audience": "Web3 professionals, institutional partners, blockchain community, talent",
+  "follower_count": null,
+  "posts": [
+    {
+      "text": "Pleased to welcome Rukshan Karunarathna as Director of Partnerships at @ADI_Foundation.\n\nRukshan has spent nine years building partnerships across GCC, MENA and APAC, contributing to over $9M in fundraising and taking one business from zero to $2.5M in revenue in its first year.\n\nPartnerships are how infrastructure reaches the institutions and governments that use it. That's the work he's here to lead.\n\nWelcome to the team.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "Pleased to welcome Dr. Sharique Raza as Head of Blockchain Security Architecture and Engineering at @ADI_Foundation.\n\n@Microsoft, the @UN, and @nvidia have credited him for disclosing zero-day vulnerabilities, and India's Ministry of Home Affairs commended his work securing the national crime records network.\n\nHe now owns security architecture across ADI Chain, from the settlement layer to the jurisdiction-specific L3s institutions deploy on.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "Today, @ADI_Foundation announced a USD 50 million strategic investment to accelerate the global deployment of @ADIChain_.\n\nOver the past year, the ADI team have focused on the work behind the headlines: building institutional partnerships, aligning with regulators, and deploying real-world applications.\n\nWe are seeing demand for trusted infrastructure across stablecoins, institutional payments, and government digital transformation. These systems are beginning to solve real problems at scale.\n\nThe USD 50 million will be deployed across network infrastructure, ecosystem expansion, developer incentives, and institutional integrations, giving the foundation resources to move faster, deepen partnerships, and support more mission-critical applications globally, as adoption accelerates.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "Maritime has been on our radar for some time, and @shipfinex_ofc was the right partner to open the category with.\n\nCapt. Vikas Pandey and his team came in knowing precisely what infrastructure is needed, which accelerated the work considerably.\n\nA category worth building properly. More to share in the months ahead.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    }
+  ]
+}

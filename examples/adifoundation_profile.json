@@ -1,0 +1,61 @@
+{
+  "username": "ADI_Foundation",
+  "platform": "twitter",
+  "bio": "ADI Foundation. Building regulated blockchain infrastructure for institutional digital finance.",
+  "niche": "blockchain/institutional finance/global economics/stablecoins",
+  "brand_voice": "Thought leadership, historical framing, macro-economic context. Opens with bold contextual hooks that reframe conventional understanding. Educational but authoritative.",
+  "target_audience": "Institutional investors, policymakers, Web3 builders, global finance professionals",
+  "follower_count": null,
+  "posts": [
+    {
+      "text": "Before the chain, one vote decided how the world’s money would move for the next 80 years.\n\nIn 1944, the world had a shot at creating money that didn’t run through a single country, and it was passed.\n\nThis is the story of how a single vote made dollar the default currency\n🧵",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "At Bretton Woods Conference, John Maynard Keynes proposed a neutral settlement currency called the “bancor”, so that no single nation’s money would sit in the middle of every trade.\n\nHowever, the US wanted that role for the dollar and held enough of the world’s gold to win the vote. Thus, the dollar became the anchor everyone else pegged to.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "Eighty years later, the rails haven’t moved.\n\nThe dollar still accounts for 89% of all foreign exchange trades. The cost shows up on every non-dollar trade: a Kenyan firm paying a South African supplier buys dollars, then sells them, eating two spreads and leaning on dollar liquidity it doesn’t control.\n\nThis is why direct currency-to-currency settlement actually matters.\n\nIf a dirham can pay a peso without a dollar in between, the second conversion disappears, the spread shrinks, and the smaller economy stops being forced to rely on floating dollars that week.\n\nThe dollar shortage is no longer everyone else’s problem.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "Bancor failed for one reason: it needed a neutral ledger that every nation could trust, but no one could control, and in 1944, the closest thing was a global bank run by people who answered to someone.\n\nNobody wants to hand the keys to the world’s money to a committee. This is why decentralization through a public blockchain answers this need: a shared ledger no single party owns, settling balances directly between everyone on it, with no institution in the middle to trust or to pay.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "Today, stablecoins are the piece that makes it real. Each one puts a sovereign currency on-chain as a token that holds its value, so a dirham stays a dirham, and a peso stays a peso.\n\nWhat’s already here is money that moves better. When any currency can settle directly against any other, the economies that spent decades short of dollars stop being priced out of their own trade.\n\nWhat these builds toward is a stablecoin for every currency, settling against one another on a single neutral rail.\n\nThat’s where ADI Chain is headed.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "Chainlink frames agent transparency as the precondition for adoption. No one allocates capital to a system that cannot account for how it will be used.\n\nFor regulated institutions, the requirement extends beyond explanation at the point of transaction. Supervisory review happens afterward, often years later, and requires evidence of what the agent was authorized to do and who verified the outcome.\n\n@ADIChain_ records agent identity, reputation accumulated from counterparty feedback, and independent validation before higher-value work settles. Every registration and validation event remains auditable.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "July compressed years of tokenization progress into three weeks.\n\n1. DTCC processed its first live production trades using tokenized securities, with JP Morgan posting tokenized ETF shares as margin collateral at CME.\n2. Mubadala Capital brought private market strategy onchain through UAE-based KAIO, drawing $75 million at launch.\n3. Securitize listed on the NYSE and tokenized $295 million of its own stock the same day.\n\nThe common thread is regulatory position. Each of these transactions ran through licensed, supervised channels.\n\nThe impact? On-chain RWA value now stands over $37 billion, more than double a year earlier.\n\nADI Foundation is building the same category from MENA. DDSC, the first CBUAE-licensed dirham stablecoin, settles natively on ADI Chain, and our joint venture with the AfCFTA Secretariat is mobilizing over $1 billion toward digital trade infrastructure across 55 member states.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": []
+    },
+    {
+      "text": "Legacy cross-border payment infrastructure was built around correspondent banking. Global remittance flows exceeded $900 billion in 2024, and average retail transfer costs remain above 6%.\n\nStablecoin rails address this structure by settling value directly between sender and recipient. Settlement finalizes in seconds, applicable on every corridor at the same cost and speed, regardless of volume or geography.\n\nA worker in the UAE remitting to a household in Africa transacts on infrastructure where the transfer itself determines the cost.\n\nThis is the structural shift. The individual becomes the primary user of the payment system.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    }
+  ]
+}

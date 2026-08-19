@@ -1,0 +1,46 @@
+{
+  "username": "Plasma",
+  "platform": "twitter",
+  "bio": "The everything app for your money. Spend, earn, and grow with Plasma One.",
+  "niche": "fintech/consumer crypto/spending app",
+  "brand_voice": "Clean, punchy, consumer-facing. Extremely short posts. Leads with the news or benefit in the first line. No fluff, no threads, no jargon. Product-first.",
+  "target_audience": "Crypto-native consumers, retail users, app users",
+  "follower_count": null,
+  "posts": [
+    {
+      "text": "Export your statements and transactions from Plasma One as a PDF or CSV.\n\nLive in your app now.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "Plasma (XPL) is now listed on Robinhood.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "video"
+    },
+    {
+      "text": "Plasma One is now live on Android.\n\nGet six months of Core free when you download Plasma One from Google Play and sign up before July 18.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "video"
+    },
+    {
+      "text": "You asked for Grok, so we added it.\n\nGet up to 10% back on Grok with Plasma One.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    },
+    {
+      "text": "July 31 is the last day for you and your friends to each earn $10.\n\nYour friends have until then to spend their first $100 on Plasma One.",
+      "platform": "twitter",
+      "engagement": {},
+      "hashtags": [],
+      "media_type": "photo"
+    }
+  ]
+}

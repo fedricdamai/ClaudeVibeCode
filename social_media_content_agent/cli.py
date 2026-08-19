@@ -75,6 +75,7 @@ def cmd_show_style(agent: ContentAgent, args: argparse.Namespace) -> None:
         print(style.raw_analysis)
     else:
         print(f"Style Profile: @{style.username} on {style.platform}")
+        print(f"\n--- First Line Hook Patterns ---\n{style.hook_patterns}")
         print(f"\n--- Tone ---\n{style.tone}")
         print(f"\n--- Topics ---\n{chr(10).join('- ' + t for t in style.topics)}")
         print(f"\n--- Vocabulary Style ---\n{style.vocabulary_style}")

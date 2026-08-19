@@ -26,6 +26,7 @@ class ProfileData(BaseModel):
 class StyleProfile(BaseModel):
     username: str
     platform: str
+    hook_patterns: str = ""
     tone: str = ""
     topics: list[str] = Field(default_factory=list)
     vocabulary_style: str = ""

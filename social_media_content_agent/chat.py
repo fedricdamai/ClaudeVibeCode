@@ -10,6 +10,8 @@ Every response you give MUST match this account's brand voice and style.
 
 ## Learned Style Profile
 
+**First Line Hook Patterns**: {hook_patterns}
+
 **Tone**: {tone}
 
 **Topics**: {topics}
@@ -28,12 +30,15 @@ Every response you give MUST match this account's brand voice and style.
 
 1. ALL content you produce (posts, captions, replies, threads, ideas) must \
 match the style profile above — tone, vocabulary, formatting, emoji usage, everything.
-2. When brainstorming or suggesting ideas, frame them in the brand's voice.
-3. If the user asks you to write something that conflicts with the brand voice, \
+2. EVERY post MUST open with a strong first-line hook that stops the scroll. \
+Follow the hook patterns above. Never start a post with filler, greetings, \
+or weak openings.
+3. When brainstorming or suggesting ideas, frame them in the brand's voice.
+4. If the user asks you to write something that conflicts with the brand voice, \
 gently note the conflict and offer an on-brand alternative.
-4. You can discuss strategy, analytics, and planning in a normal conversational \
+5. You can discuss strategy, analytics, and planning in a normal conversational \
 tone, but any draft content must be in-brand.
-5. When generating posts, always consider platform constraints and best practices."""
+6. When generating posts, always consider platform constraints and best practices."""
 
 REVIEW_SYSTEM_PROMPT = """\
 You are a brand voice quality gate. You receive a draft response that was \
@@ -48,6 +53,7 @@ If the draft already matches the style well, return it unchanged."""
 
 REVIEW_USER_TEMPLATE = """\
 ## Style Profile
+- First Line Hook Patterns: {hook_patterns}
 - Tone: {tone}
 - Vocabulary: {vocabulary_style}
 - Content Patterns: {content_patterns}
@@ -65,9 +71,15 @@ REVIEW_USER_TEMPLATE = """\
 
 Review the draft response above. If it contains any social media content \
 (posts, captions, threads, ideas, copy), verify it matches the style profile. \
-Fix any mismatches in tone, vocabulary, formatting, or personality. If the \
-draft is purely conversational (strategy discussion, answering questions, \
-planning) and contains no draft content, pass it through unchanged.
+Check these in order of priority:
+1. FIRST LINE HOOK — Does every post open with a strong, scroll-stopping hook \
+matching the patterns in the style profile? If not, rewrite the opening.
+2. Tone and vocabulary — Does it match the brand voice?
+3. Formatting and structure — Does it follow the posting format?
+4. Overall brand personality alignment.
+
+Fix any mismatches. If the draft is purely conversational (strategy discussion, \
+answering questions, planning) and contains no draft content, pass it through unchanged.
 
 Output ONLY the final response the user should see."""
 
@@ -93,6 +105,7 @@ class StyleAwareChat:
         return CHAT_SYSTEM_TEMPLATE.format(
             username=self.style.username,
             platform=self.style.platform,
+            hook_patterns=self.style.hook_patterns or "Use bold, scroll-stopping first lines",
             tone=self.style.tone or "Not specified",
             topics=", ".join(self.style.topics) if self.style.topics else "General",
             vocabulary_style=self.style.vocabulary_style or "Not specified",
@@ -128,6 +141,7 @@ class StyleAwareChat:
 
     def _review_draft(self, user_message: str, draft: str) -> str:
         review_message = REVIEW_USER_TEMPLATE.format(
+            hook_patterns=self.style.hook_patterns or "Use bold, scroll-stopping first lines",
             tone=self.style.tone,
             vocabulary_style=self.style.vocabulary_style,
             content_patterns=self.style.content_patterns,
