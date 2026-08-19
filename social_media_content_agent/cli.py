@@ -41,14 +41,38 @@ def cmd_train(agent: ContentAgent, args: argparse.Namespace) -> None:
 
 
 def cmd_generate(agent: ContentAgent, args: argparse.Namespace) -> None:
-    posts = agent.generate(
-        username=args.username,
-        platform=args.platform,
-        brief=args.brief,
-        count=args.count,
-        target_platform=args.target_platform,
-        instructions=args.instructions or "",
-    )
+    def on_iteration(result):
+        s = result.scores
+        print(
+            f"  Pass {result.iteration}: "
+            f"overall={s.get('overall_score','?')}/10 "
+            f"hook={s.get('hook_score','?')}/10 "
+            f"[{s.get('verdict','?')}]"
+        )
+
+    if args.no_refine:
+        posts = agent.generate(
+            username=args.username,
+            platform=args.platform,
+            brief=args.brief,
+            count=args.count,
+            target_platform=args.target_platform,
+            instructions=args.instructions or "",
+        )
+    else:
+        print(f"Generating with iterative refinement (up to {args.max_iterations} passes)...")
+        posts = agent.generate_iterative(
+            username=args.username,
+            platform=args.platform,
+            brief=args.brief,
+            count=args.count,
+            target_platform=args.target_platform,
+            instructions=args.instructions or "",
+            max_iterations=args.max_iterations,
+            target_score=args.target_score,
+            on_iteration=on_iteration,
+        )
+
     for i, post in enumerate(posts, 1):
         print(f"\n{'='*60}")
         print(f"Post {i} ({post.content_type}) — {post.platform}")
@@ -176,6 +200,9 @@ def main() -> None:
     p_gen.add_argument("--count", type=int, default=1, help="Number of posts to generate")
     p_gen.add_argument("--instructions", default="", help="Additional generation instructions")
     p_gen.add_argument("--output", "-o", default=None, help="Save output to JSON file")
+    p_gen.add_argument("--no-refine", action="store_true", help="Skip iterative refinement (single-pass only)")
+    p_gen.add_argument("--max-iterations", type=int, default=5, help="Max refinement passes (default: 5)")
+    p_gen.add_argument("--target-score", type=int, default=8, help="Target quality score 1-10 (default: 8)")
 
     # show-style
     p_style = subparsers.add_parser("show-style", help="Show learned style profile")

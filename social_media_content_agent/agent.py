@@ -7,6 +7,7 @@ import anthropic
 
 from social_media_content_agent.chat import StyleAwareChat
 from social_media_content_agent.content_generator import ContentGenerator
+from social_media_content_agent.iterative_refiner import IterativeRefiner
 from social_media_content_agent.models import (
     GeneratedContent,
     PostData,
@@ -38,6 +39,7 @@ class ContentAgent:
         self.store = ProfileStore(storage_dir)
         self.analyzer = ProfileAnalyzer(client=self.client, model=model)
         self.generator = ContentGenerator(client=self.client, model=model)
+        self.refiner = IterativeRefiner(client=self.client, model=model)
 
     def ingest_profile(self, source: str | Path | dict) -> ProfileData:
         """Load profile data from a JSON file path or a dict."""
@@ -142,6 +144,52 @@ class ContentAgent:
             count=count,
             instructions=instructions,
         )
+
+    def generate_iterative(
+        self,
+        username: str,
+        platform: str,
+        brief: str = "Create an engaging post on a topic that fits the brand.",
+        count: int = 1,
+        target_platform: str | None = None,
+        instructions: str = "",
+        max_iterations: int = 5,
+        target_score: int = 8,
+        on_iteration: callable | None = None,
+    ) -> list[GeneratedContent]:
+        """Generate content with iterative multi-pass refinement.
+
+        Each draft is scored against the style profile, then refined and
+        re-scored in a loop until it passes quality gates or stops improving.
+        """
+        style = self.store.load_style(username, platform)
+        if style is None:
+            raise ValueError(
+                f"No style profile found for @{username} on {platform}. "
+                "Train the profile first with train()."
+            )
+
+        self.refiner.max_iterations = max_iterations
+        self.refiner.target_score = target_score
+
+        drafts = self.generator.generate(
+            style=style,
+            platform=target_platform,
+            brief=brief,
+            count=count,
+            instructions=instructions,
+        )
+
+        refined = []
+        for draft in drafts:
+            best, _history = self.refiner.refine_until_converged(
+                draft=draft,
+                style=style,
+                on_iteration=on_iteration,
+            )
+            refined.append(best)
+
+        return refined
 
     def refine(
         self,
