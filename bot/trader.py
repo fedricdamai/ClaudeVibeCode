@@ -1,10 +1,10 @@
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from bot.config import Config
-from bot.exchange import Exchange
 from bot.levels import find_support_resistance
+from bot.telegram_notifier import TelegramNotifier
 
 logger = logging.getLogger(__name__)
 
@@ -21,17 +21,15 @@ class ActiveOrder:
 class Trader:
     """Core trading logic: detect levels, place buys at support & resistance."""
 
-    def __init__(self, config: Config, exchange: Exchange):
+    def __init__(self, config: Config, exchange, notifier: TelegramNotifier | None = None):
         self.config = config
         self.exchange = exchange
+        self.notifier = notifier
         self.active_orders: list[ActiveOrder] = []
         self.traded_levels: set[float] = set()
 
     def run_once(self) -> dict:
-        """Run a single iteration: detect levels, check proximity, place orders.
-
-        Returns a summary dict of what happened this cycle.
-        """
+        """Run a single iteration: detect levels, check proximity, place orders."""
         df = self.exchange.fetch_ohlcv()
         levels = find_support_resistance(
             df,
@@ -45,9 +43,12 @@ class Trader:
 
         logger.info(
             f"Price: {current_price:.2f} | "
-            f"Support levels: {support_levels[:5]} | "
-            f"Resistance levels: {resistance_levels[:5]}"
+            f"Support: {support_levels[:5]} | "
+            f"Resistance: {resistance_levels[:5]}"
         )
+
+        if self.notifier:
+            self.notifier.notify_levels(current_price, support_levels, resistance_levels)
 
         orders_placed = []
         entry_tolerance = self.config.entry_tolerance_pct / 100.0
@@ -81,7 +82,6 @@ class Trader:
         }
 
     def _place_buy_at_level(self, level: float, level_type: str, current_price: float) -> ActiveOrder | None:
-        """Place a buy order at a support or resistance level."""
         try:
             order = self.exchange.place_market_buy(self.config.order_size)
 
@@ -104,36 +104,52 @@ class Trader:
                 f"Entry: {entry_price:.2f} | "
                 f"SL: {stop_loss:.2f} | TP: {take_profit:.2f}"
             )
+
+            if self.notifier:
+                self.notifier.notify_buy(
+                    level, level_type, entry_price,
+                    order.get("amount", 0), stop_loss, take_profit,
+                )
             return active
 
         except Exception as e:
             logger.error(f"Failed to place order at {level_type} {level:.2f}: {e}")
+            if self.notifier:
+                self.notifier.notify_error(str(e))
             return None
 
     def _check_exits(self, current_price: float):
-        """Check if any active orders hit stop loss or take profit."""
         remaining = []
         for active in self.active_orders:
             if current_price <= active.stop_loss:
                 logger.info(
-                    f"STOP LOSS hit for {active.level_type} level {active.level:.2f} | "
-                    f"Price: {current_price:.2f} <= SL: {active.stop_loss:.2f}"
+                    f"STOP LOSS hit for {active.level_type} {active.level:.2f} | "
+                    f"Price: {current_price:.2f}"
                 )
+                if self.notifier:
+                    self.notifier.notify_exit("stop_loss", active.level, active.level_type, current_price)
                 self.traded_levels.discard(active.level)
             elif current_price >= active.take_profit:
                 logger.info(
-                    f"TAKE PROFIT hit for {active.level_type} level {active.level:.2f} | "
-                    f"Price: {current_price:.2f} >= TP: {active.take_profit:.2f}"
+                    f"TAKE PROFIT hit for {active.level_type} {active.level:.2f} | "
+                    f"Price: {current_price:.2f}"
                 )
+                if self.notifier:
+                    self.notifier.notify_exit("take_profit", active.level, active.level_type, current_price)
                 self.traded_levels.discard(active.level)
             else:
                 remaining.append(active)
         self.active_orders = remaining
 
     def run_loop(self):
-        """Run the bot continuously."""
         mode = "PAPER" if self.config.paper_trade else "LIVE"
-        logger.info(f"Starting bot [{mode}] on {self.config.symbol} ({self.config.timeframe})")
+        backend = self.config.exchange_backend.upper()
+        symbol = self.config.hl_symbol if self.config.exchange_backend == "hyperliquid" else self.config.symbol
+
+        logger.info(f"Starting bot [{mode}] on {backend} — {symbol} ({self.config.timeframe})")
+
+        if self.notifier:
+            self.notifier.notify_startup(symbol, self.config.timeframe, self.config.paper_trade)
 
         while True:
             try:
@@ -141,4 +157,6 @@ class Trader:
                 logger.info(f"Cycle complete: {summary}")
             except Exception as e:
                 logger.error(f"Error in trading cycle: {e}")
+                if self.notifier:
+                    self.notifier.notify_error(str(e))
             time.sleep(self.config.check_interval)
