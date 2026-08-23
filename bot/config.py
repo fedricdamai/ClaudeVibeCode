@@ -42,7 +42,14 @@ class Config:
     # Telegram notifications (optional)
     tg_bot_token: str = os.getenv("TG_BOT_TOKEN", "")
     tg_chat_id: str = os.getenv("TG_CHAT_ID", "")
+    tg_allowed_users: str = os.getenv("TG_ALLOWED_USERS", "")
 
     @property
     def telegram_enabled(self) -> bool:
         return bool(self.tg_bot_token and self.tg_chat_id)
+
+    @property
+    def telegram_whitelist(self) -> set[int]:
+        if not self.tg_allowed_users:
+            return {int(self.tg_chat_id)} if self.tg_chat_id else set()
+        return {int(uid.strip()) for uid in self.tg_allowed_users.split(",") if uid.strip()}
