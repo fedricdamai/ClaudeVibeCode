@@ -126,6 +126,63 @@ class HyperliquidExchange:
             "raw": result,
         }
 
+    def place_limit_buy(self, price: float, amount_quote: float) -> dict:
+        """Place a limit buy order at a specific price."""
+        quantity = round(amount_quote / price, 4)
+
+        if self.config.paper_trade:
+            order = {
+                "id": f"paper-limit-{int(time.time())}",
+                "oid": None,
+                "symbol": self.config.hl_symbol,
+                "side": "buy",
+                "type": "limit",
+                "amount": quantity,
+                "price": price,
+                "cost": amount_quote,
+                "status": "open",
+                "paper": True,
+            }
+            logger.info(f"[PAPER] Limit buy {quantity} {self.config.hl_symbol} @ {price:.2f}")
+            return order
+
+        result = self.exchange.order(
+            name=self.config.hl_symbol,
+            is_buy=True,
+            sz=quantity,
+            limit_px=price,
+            order_type={"limit": {"tif": "Gtc"}},
+        )
+        oid = None
+        if isinstance(result, dict) and "response" in result:
+            statuses = result["response"].get("data", {}).get("statuses", [])
+            if statuses and "resting" in statuses[0]:
+                oid = statuses[0]["resting"]["oid"]
+
+        logger.info(f"[LIVE] Limit buy placed @ {price:.2f}: oid={oid}")
+        return {
+            "id": str(result),
+            "oid": oid,
+            "symbol": self.config.hl_symbol,
+            "side": "buy",
+            "type": "limit",
+            "amount": quantity,
+            "price": price,
+            "cost": amount_quote,
+            "status": "open",
+            "paper": False,
+            "raw": result,
+        }
+
+    def cancel_order(self, price: float, oid: int) -> dict:
+        """Cancel an open order by oid."""
+        if self.config.paper_trade:
+            return {"status": "cancelled", "paper": True}
+
+        result = self.exchange.cancel(name=self.config.hl_symbol, oid=oid)
+        logger.info(f"[LIVE] Order cancelled: oid={oid}")
+        return result
+
     def place_market_sell(self, quantity: float) -> dict:
         """Close a long position."""
         price = self.get_ticker_price()

@@ -1,145 +1,250 @@
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from bot.config import Config
-from bot.levels import find_support_resistance
+from bot.levels import detect_levels, get_limit_order_prices, Level
 from bot.telegram_notifier import TelegramNotifier
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass
-class ActiveOrder:
-    level: float
-    level_type: str  # "support" or "resistance"
+class PendingOrder:
+    """A limit order waiting to be filled."""
+    level_price: float
+    entry_price: float
+    kind: str          # "support" or "resistance"
+    strength: float
     order: dict
+    stop_loss: float
+    take_profit: float
+    placed_at: float   # timestamp
+
+
+@dataclass
+class OpenPosition:
+    """A filled position being managed."""
+    entry_price: float
+    quantity: float
+    kind: str
+    level_price: float
     stop_loss: float
     take_profit: float
 
 
 class Trader:
-    """Core trading logic: detect levels, place buys at support & resistance."""
+    """Smart trading logic with limit orders at scored S/R levels."""
 
     def __init__(self, config: Config, exchange, notifier: TelegramNotifier | None = None):
         self.config = config
         self.exchange = exchange
         self.notifier = notifier
-        self.active_orders: list[ActiveOrder] = []
-        self.traded_levels: set[float] = set()
+        self.pending_orders: list[PendingOrder] = []
+        self.open_positions: list[OpenPosition] = []
+        self.known_levels: dict[float, Level] = {}
+        self.max_pending = int(config.max_open_orders)
+        self.order_ttl = config.order_ttl_hours * 3600
 
     def run_once(self) -> dict:
-        """Run a single iteration: detect levels, check proximity, place orders."""
+        """Single cycle: detect levels → manage orders → check positions."""
         df = self.exchange.fetch_ohlcv()
-        levels = find_support_resistance(
+        current_price = self.exchange.get_ticker_price()
+
+        # 1. Detect and score levels
+        levels = detect_levels(
             df,
             tolerance_pct=self.config.level_tolerance_pct,
             min_touches=self.config.min_touches,
         )
+        self.known_levels = {l.price: l for l in levels}
 
-        current_price = levels["current_price"]
-        support_levels = levels["support"]
-        resistance_levels = levels["resistance"]
+        support = [l for l in levels if l.kind == "support"]
+        resistance = [l for l in levels if l.kind == "resistance"]
 
         logger.info(
             f"Price: {current_price:.2f} | "
-            f"Support: {support_levels[:5]} | "
-            f"Resistance: {resistance_levels[:5]}"
+            f"Levels found: {len(support)} support, {len(resistance)} resistance"
         )
+        for l in levels[:8]:
+            logger.info(f"  {l.kind.upper():>10} {l.price:.2f} | strength={l.strength} touches={l.touches}")
 
         if self.notifier:
-            self.notifier.notify_levels(current_price, support_levels, resistance_levels)
+            self.notifier.notify_levels(
+                current_price,
+                [l.price for l in support[:5]],
+                [l.price for l in resistance[:5]],
+            )
 
-        orders_placed = []
-        entry_tolerance = self.config.entry_tolerance_pct / 100.0
+        # 2. Cancel stale or invalidated pending orders
+        self._cleanup_pending(current_price, levels)
 
-        for level in support_levels:
-            if level in self.traded_levels:
-                continue
-            distance_pct = abs(current_price - level) / current_price
-            if distance_pct <= entry_tolerance:
-                order = self._place_buy_at_level(level, "support", current_price)
-                if order:
-                    orders_placed.append(order)
+        # 3. Place new limit orders at best levels
+        self._place_limit_orders(levels, current_price)
 
-        for level in resistance_levels:
-            if level in self.traded_levels:
-                continue
-            distance_pct = abs(current_price - level) / current_price
-            if distance_pct <= entry_tolerance:
-                order = self._place_buy_at_level(level, "resistance", current_price)
-                if order:
-                    orders_placed.append(order)
+        # 4. Check if any pending orders have filled (paper mode simulation)
+        self._check_fills(current_price)
 
-        self._check_exits(current_price)
+        # 5. Manage open positions — check SL/TP
+        self._manage_positions(current_price)
 
         return {
             "current_price": current_price,
-            "support_levels": support_levels[:5],
-            "resistance_levels": resistance_levels[:5],
-            "orders_placed": len(orders_placed),
-            "active_orders": len(self.active_orders),
+            "levels_detected": len(levels),
+            "pending_orders": len(self.pending_orders),
+            "open_positions": len(self.open_positions),
         }
 
-    def _place_buy_at_level(self, level: float, level_type: str, current_price: float) -> ActiveOrder | None:
-        try:
-            order = self.exchange.place_market_buy(self.config.order_size)
+    def _place_limit_orders(self, levels: list[Level], current_price: float):
+        """Place limit buy orders at the strongest levels."""
+        existing_prices = {p.level_price for p in self.pending_orders}
+        existing_prices.update(p.level_price for p in self.open_positions)
 
-            entry_price = current_price
-            stop_loss = entry_price * (1 - self.config.stop_loss_pct / 100)
-            take_profit = entry_price * (1 + self.config.take_profit_pct / 100)
+        available_slots = self.max_pending - len(self.pending_orders)
+        if available_slots <= 0:
+            return
 
-            active = ActiveOrder(
-                level=level,
-                level_type=level_type,
-                order=order,
-                stop_loss=stop_loss,
-                take_profit=take_profit,
-            )
-            self.active_orders.append(active)
-            self.traded_levels.add(level)
+        targets = get_limit_order_prices(levels, current_price, max_orders=available_slots)
 
-            logger.info(
-                f"BUY at {level_type} {level:.2f} | "
-                f"Entry: {entry_price:.2f} | "
-                f"SL: {stop_loss:.2f} | TP: {take_profit:.2f}"
-            )
+        for target in targets:
+            if target["price"] in existing_prices:
+                continue
 
-            if self.notifier:
-                self.notifier.notify_buy(
-                    level, level_type, entry_price,
-                    order.get("amount", 0), stop_loss, take_profit,
+            # Skip if we'd buy above current price for support
+            if target["kind"] == "support" and target["price"] >= current_price:
+                continue
+
+            entry = target["price"]
+            sl = round(entry * (1 - target["sl_pct"] / 100), 2)
+            tp = round(entry * (1 + target["tp_pct"] / 100), 2)
+
+            try:
+                order = self.exchange.place_limit_buy(entry, self.config.order_size)
+
+                pending = PendingOrder(
+                    level_price=target["price"],
+                    entry_price=entry,
+                    kind=target["kind"],
+                    strength=target["strength"],
+                    order=order,
+                    stop_loss=sl,
+                    take_profit=tp,
+                    placed_at=time.time(),
                 )
-            return active
+                self.pending_orders.append(pending)
+                existing_prices.add(target["price"])
 
-        except Exception as e:
-            logger.error(f"Failed to place order at {level_type} {level:.2f}: {e}")
-            if self.notifier:
-                self.notifier.notify_error(str(e))
-            return None
+                logger.info(
+                    f"LIMIT BUY placed at {target['kind']} {entry:.2f} | "
+                    f"Strength: {target['strength']} | SL: {sl:.2f} | TP: {tp:.2f}"
+                )
 
-    def _check_exits(self, current_price: float):
+                if self.notifier:
+                    qty = self.config.order_size / entry
+                    self.notifier.notify_buy(
+                        target["price"], target["kind"], entry, qty, sl, tp,
+                    )
+
+            except Exception as e:
+                logger.error(f"Failed to place limit order at {entry:.2f}: {e}")
+                if self.notifier:
+                    self.notifier.notify_error(str(e))
+
+    def _cleanup_pending(self, current_price: float, levels: list[Level]):
+        """Cancel orders that are stale or whose levels are no longer valid."""
+        now = time.time()
+        active_level_prices = {l.price for l in levels}
         remaining = []
-        for active in self.active_orders:
-            if current_price <= active.stop_loss:
-                logger.info(
-                    f"STOP LOSS hit for {active.level_type} {active.level:.2f} | "
-                    f"Price: {current_price:.2f}"
-                )
-                if self.notifier:
-                    self.notifier.notify_exit("stop_loss", active.level, active.level_type, current_price)
-                self.traded_levels.discard(active.level)
-            elif current_price >= active.take_profit:
-                logger.info(
-                    f"TAKE PROFIT hit for {active.level_type} {active.level:.2f} | "
-                    f"Price: {current_price:.2f}"
-                )
-                if self.notifier:
-                    self.notifier.notify_exit("take_profit", active.level, active.level_type, current_price)
-                self.traded_levels.discard(active.level)
+
+        for pending in self.pending_orders:
+            age = now - pending.placed_at
+            level_gone = pending.level_price not in active_level_prices
+
+            if age > self.order_ttl:
+                logger.info(f"Cancelling stale order at {pending.entry_price:.2f} (age: {age/3600:.1f}h)")
+                self._cancel_order(pending)
+            elif level_gone:
+                logger.info(f"Cancelling order at {pending.entry_price:.2f} — level no longer valid")
+                self._cancel_order(pending)
             else:
-                remaining.append(active)
-        self.active_orders = remaining
+                remaining.append(pending)
+
+        self.pending_orders = remaining
+
+    def _cancel_order(self, pending: PendingOrder):
+        """Cancel a pending order on the exchange."""
+        if self.config.paper_trade:
+            return
+        try:
+            oid = pending.order.get("oid")
+            if oid:
+                self.exchange.cancel_order(pending.entry_price, oid)
+        except Exception as e:
+            logger.error(f"Failed to cancel order: {e}")
+
+    def _check_fills(self, current_price: float):
+        """In paper mode, simulate fills when price reaches the limit order."""
+        remaining = []
+        for pending in self.pending_orders:
+            filled = False
+
+            if self.config.paper_trade:
+                # Support order fills when price drops to it
+                if pending.kind == "support" and current_price <= pending.entry_price:
+                    filled = True
+                # Resistance breakout fills when price rises to it
+                elif pending.kind == "resistance" and current_price >= pending.entry_price:
+                    filled = True
+            else:
+                # Live mode: check order status from exchange
+                status = pending.order.get("status", "")
+                if status == "filled":
+                    filled = True
+
+            if filled:
+                qty = self.config.order_size / pending.entry_price
+                position = OpenPosition(
+                    entry_price=pending.entry_price,
+                    quantity=qty,
+                    kind=pending.kind,
+                    level_price=pending.level_price,
+                    stop_loss=pending.stop_loss,
+                    take_profit=pending.take_profit,
+                )
+                self.open_positions.append(position)
+                logger.info(
+                    f"FILLED: {pending.kind} limit buy @ {pending.entry_price:.2f} | "
+                    f"Qty: {qty:.6f} | SL: {pending.stop_loss:.2f} | TP: {pending.take_profit:.2f}"
+                )
+            else:
+                remaining.append(pending)
+
+        self.pending_orders = remaining
+
+    def _manage_positions(self, current_price: float):
+        """Check SL/TP on open positions."""
+        remaining = []
+        for pos in self.open_positions:
+            if current_price <= pos.stop_loss:
+                pnl_pct = (current_price - pos.entry_price) / pos.entry_price * 100
+                logger.info(
+                    f"STOP LOSS — {pos.kind} @ {pos.entry_price:.2f} | "
+                    f"Exit: {current_price:.2f} | PnL: {pnl_pct:+.2f}%"
+                )
+                if self.notifier:
+                    self.notifier.notify_exit("stop_loss", pos.level_price, pos.kind, current_price)
+            elif current_price >= pos.take_profit:
+                pnl_pct = (current_price - pos.entry_price) / pos.entry_price * 100
+                logger.info(
+                    f"TAKE PROFIT — {pos.kind} @ {pos.entry_price:.2f} | "
+                    f"Exit: {current_price:.2f} | PnL: {pnl_pct:+.2f}%"
+                )
+                if self.notifier:
+                    self.notifier.notify_exit("take_profit", pos.level_price, pos.kind, current_price)
+            else:
+                remaining.append(pos)
+
+        self.open_positions = remaining
 
     def run_loop(self):
         mode = "PAPER" if self.config.paper_trade else "LIVE"
@@ -147,6 +252,7 @@ class Trader:
         symbol = self.config.hl_symbol if self.config.exchange_backend == "hyperliquid" else self.config.symbol
 
         logger.info(f"Starting bot [{mode}] on {backend} — {symbol} ({self.config.timeframe})")
+        logger.info(f"Max pending orders: {self.max_pending} | Order TTL: {self.config.order_ttl_hours}h")
 
         if self.notifier:
             self.notifier.notify_startup(symbol, self.config.timeframe, self.config.paper_trade)
